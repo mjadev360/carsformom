@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cars for Mom 🚗</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card-bg: #ffffff;
+      --primary: #2c5f8a;
+      --accent: #e8f0fe;
+      --text: #222;
+      --muted: #666;
+      --border: #dce3ec;
+      --green: #2d8a4e;
+      --yellow: #b58c00;
+      --red: #b03030;
+      --star-on: #f5a623;
+      --star-off: #ddd;
+      --badge-awd: #1a6e3a;
+      --badge-no-awd: #888;
+      --tag-driven: #2c5f8a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .sort-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .sort-bar label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      align-self: center;
+    }
+
+    .sort-bar select {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: white;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      overflow: hidden;
+      background: #e8ecf0;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge-awd {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--badge-awd);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-no-awd {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--badge-no-awd);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-driven {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--tag-driven);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .card-body {
+      padding: 1rem 1.1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .card-meta span {
+      background: var(--accent);
+      padding: 2px 8px;
+      border-radius: 20px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .card-price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 1.2rem;
+    }
+
+    .star { color: var(--star-off); }
+    .star.on { color: var(--star-on); }
+    .star.half { 
+      background: linear-gradient(to right, var(--star-on) 50%, var(--star-off) 50%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .rating-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 4px;
+    }
+
+    .rating-great { background: #d4edda; color: var(--green); }
+    .rating-good  { background: #fff3cd; color: var(--yellow); }
+    .rating-ok    { background: #f8d7da; color: var(--red); }
+
+    .rating-breakdown {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rating-breakdown .rb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rb-bar-wrap {
+      width: 100px;
+      height: 5px;
+      background: var(--star-off);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .rb-bar {
+      height: 100%;
+      background: var(--star-on);
+      border-radius: 3px;
+    }
+
+    .thoughts {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+      border-left: 3px solid var(--accent);
+      padding-left: 0.6rem;
+    }
+
+    .card-footer {
+      padding: 0.8rem 1.1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .card-footer a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .card-footer a:hover { text-decoration: underline; }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0.2rem 0;
+    }
+
+    @media (max-width: 500px) {
+      header h1 { font-size: 1.5rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🚗 Cars for Mom</h1>
+  <p>Western Washington · Used SUVs &amp; Crossovers · Budget up to $16,000 · Reliability-focused ratings</p>
+</header>
+
+<div class="sort-bar">
+  <label for="sortSelect">Sort by:</label>
+  <select id="sortSelect" onchange="sortCards()">
+    <option value="rating">Overall Rating</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="mileage">Mileage: Low to High</option>
+    <option value="year">Year: Newest First</option>
+  </select>
+</div>
+
+<div class="grid" id="carGrid"></div>
+
+<script>
+const cars = [
+  {
+    id: 1,
+    year: 2010,
+    make: "Acura",
+    model: "RDX",
+    trim: "",
+    price: 10995,
+    mileage: 80000,
+    distance: 3,
+    location: "Bellingham, WA",
+    awd: true,
+    thoughts: "",
+    driven: false,
+    img: "https://images2.autotrader.com/hn/c/fa5d3513ded34b9f9e631f6dd4f63c77.jpg?format=auto&width=488&height=366&format=auto&width=800&height=600",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/770700654?city=Bellingham&driveGroup=AWD4WD&listingType=USED&makeCode=ACURA&makeCode=BUICK&makeCode=HONDA&makeCode=MAZDA&makeCode=SUB&makeCode=TOYOTA&makeCode=VOLKS&maxPrice=16000&mileage=90000&modelCode=ACCORD&modelCode=BUIENC&modelCode=CAMRY&modelCode=CRV&modelCode=FOREST&modelCode=HONHRV&modelCode=MAZCX30&modelCode=RAV4&modelCode=RDX&modelCode=SUBCRSSTRK&modelCode=TIGUAN&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 4.0, value: 4.5, fitForMom: 3.5, awd: 5.0, mileageScore: 4.0 },
+    overall: 4.1,
+    ratingLabel: "Great Pick",
+    ratingClass: "rating-great",
+    pros: "Acura reliability, AWD, good price for age, Honda-based drivetrain",
+    cons: "2010 is the oldest on the list; turbo engine needs premium fuel"
+  },
+  {
+    id: 2,
+    year: 2013,
+    make: "Toyota",
+    model: "RAV4",
+    trim: "",
+    price: 14991,
+    mileage: 113479,
+    distance: 3,
+    location: "Bellingham, WA",
+    awd: false,
+    thoughts: "We test-drove this one. Seemed OK. Drove well. Interior feels very budget. High end of price range for the quality.",
+    driven: true,
+    img: "https://vehicle-images.carscommerce.inc/4341-110007925/2T3RFREV1DW023058/6794a0b6585412ed920dc0698e3a6208.jpg",
+    link: "https://www.toyotaofbellingham.com/inventory/used-2013-toyota-rav4-xle-awd-4d-sport-utility-2t3rfrev1dw023058/",
+    ratings: { reliability: 5.0, value: 2.5, fitForMom: 3.5, awd: 2.0, mileageScore: 2.0 },
+    overall: 3.0,
+    ratingLabel: "Consider Carefully",
+    ratingClass: "rating-ok",
+    pros: "Toyota = legendary reliability; already test-driven; local",
+    cons: "113k miles, no AWD, overpriced for the year/mileage, budget interior confirmed"
+  },
+  {
+    id: 3,
+    year: 2018,
+    make: "Volkswagen",
+    model: "Tiguan",
+    trim: "",
+    price: 15500,
+    mileage: 67250,
+    distance: 3,
+    location: "Bellingham, WA",
+    awd: true,
+    thoughts: "",
+    driven: false,
+    img: "https://images2.autotrader.com/hn/c/0e37c2dd91094983822ab18998077a5a.jpg?format=auto&width=488&height=366&format=auto&width=800&height=600",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/771728596?city=Bellingham&listingType=USED&makeCode=ACURA&makeCode=BUICK&makeCode=HONDA&makeCode=MAZDA&makeCode=SUB&makeCode=TOYOTA&makeCode=VOLKS&marketExtension=off&maxPrice=16000&mileage=90000&modelCode=ACCORD&modelCode=BUIENC&modelCode=CAMRY&modelCode=CRV&modelCode=FOREST&modelCode=HONHRV&modelCode=MAZCX30&modelCode=RAV4&modelCode=RDX&modelCode=SUBCRSSTRK&modelCode=TIGUAN&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 2.5, value: 2.5, fitForMom: 3.0, awd: 5.0, mileageScore: 4.0 },
+    overall: 2.8,
+    ratingLabel: "Caution",
+    ratingClass: "rating-ok",
+    pros: "Newer model year, AWD, lower mileage",
+    cons: "VW reliability is a known concern; most expensive on list; potential repair costs"
+  },
+  {
+    id: 4,
+    year: 2016,
+    make: "Mazda",
+    model: "CX-5",
+    trim: "",
+    price: 11636,
+    mileage: 125262,
+    distance: 15,
+    location: "Blaine, WA",
+    awd: false,
+    thoughts: "",
+    driven: false,
+    img: "https://images2.autotrader.com/hn/c/ff159b354ca44a2ab934d4a69265d45b.jpg?format=auto&width=488&height=366&format=auto&width=800&height=600",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/774152665?allListingType=all-cars&city=Bellingham&makeCode=MAZDA&maxPrice=16000&modelCode=CX-5&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 4.5, value: 3.5, fitForMom: 3.5, awd: 2.0, mileageScore: 1.5 },
+    overall: 3.0,
+    ratingLabel: "Consider Carefully",
+    ratingClass: "rating-ok",
+    pros: "Mazda reliability rivals Toyota; great driving dynamics; nicer interior",
+    cons: "125k miles is high; no AWD; higher mileage risk for W. WA winters"
+  },
+  {
+    id: 5,
+    year: 2014,
+    make: "Acura",
+    model: "RDX",
+    trim: "",
+    price: 13587,
+    mileage: 84000,
+    distance: 15,
+    location: "Blaine, WA",
+    awd: true,
+    thoughts: "",
+    driven: false,
+    img: "https://images2.autotrader.com/hn/c/d978295ae5b6478fbf865b32beee9391.jpg?format=auto&width=488&height=366&format=auto&width=800&height=600",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/771663753?city=Bellingham&driveGroup=AWD4WD&listingType=USED&makeCode=ACURA&makeCode=BUICK&makeCode=HONDA&makeCode=MAZDA&makeCode=SUB&makeCode=TOYOTA&makeCode=VOLKS&maxPrice=16000&mileage=90000&modelCode=ACCORD&modelCode=BUIENC&modelCode=CAMRY&modelCode=CRV&modelCode=FOREST&modelCode=HONHRV&modelCode=MAZCX30&modelCode=RAV4&modelCode=RDX&modelCode=SUBCRSSTRK&modelCode=TIGUAN&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 4.5, value: 4.0, fitForMom: 4.5, awd: 5.0, mileageScore: 3.5 },
+    overall: 4.3,
+    ratingLabel: "Top Pick",
+    ratingClass: "rating-great",
+    pros: "Honda-based engine, excellent reliability, AWD, luxury feel, reasonable mileage",
+    cons: "15 miles away; slightly pricier than the 2010 RDX"
+  },
+  {
+    id: 6,
+    year: 2019,
+    make: "Hyundai",
+    model: "Tucson",
+    trim: "",
+    price: 13520,
+    mileage: 85878,
+    distance: 23,
+    location: "Anacortes, WA",
+    awd: false,
+    thoughts: "",
+    driven: false,
+    img: "https://images2.autotrader.com/hn/c/9c14c935d20f468ba6392b0f6f7f3ae0.jpg?format=auto&width=488&height=366&format=auto&width=800&height=600",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/763108793?allListingType=all-cars&city=Bellingham&makeCode=HYUND&maxPrice=16000&modelCode=TUCSON&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 3.5, value: 3.5, fitForMom: 3.5, awd: 2.0, mileageScore: 3.5 },
+    overall: 3.2,
+    ratingLabel: "Decent Option",
+    ratingClass: "rating-good",
+    pros: "Newest year on list (2019), good features for the price, comfortable ride",
+    cons: "No AWD; Hyundai reliability mixed at higher mileage; farther away"
+  },
+  {
+    id: 7,
+    year: 2014,
+    make: "Hyundai",
+    model: "Tucson",
+    trim: "",
+    price: 11995,
+    mileage: 83759,
+    distance: 24,
+    location: "Burlington, WA",
+    awd: false,
+    thoughts: "",
+    driven: false,
+    img: "https://images2.autotrader.com/hn/c/9c14c935d20f468ba6392b0f6f7f3ae0.jpg?format=auto&width=488&height=366&format=auto&width=800&height=600",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/774912643?allListingType=all-cars&city=Bellingham&makeCode=HYUND&maxPrice=16000&modelCode=TUCSON&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 3.0, value: 3.5, fitForMom: 3.0, awd: 2.0, mileageScore: 3.5 },
+    overall: 3.0,
+    ratingLabel: "Consider Carefully",
+    ratingClass: "rating-ok",
+    pros: "Lower price, decent mileage for year",
+    cons: "No AWD, older model, Hyundai long-term reliability concerns, far away"
+  },
+  {
+    id: 8,
+    year: 2018,
+    make: "Volkswagen",
+    model: "Tiguan",
+    trim: "",
+    price: 13220,
+    mileage: 69210,
+    distance: 24,
+    location: "Burlington, WA",
+    awd: true,
+    thoughts: "",
+    driven: false,
+    img: "https://www.fmdt.info/img/volkswagen-models/2018-volkswagen-tiguan-limited-32-white.png",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/775663934?city=Bellingham&driveGroup=AWD4WD&listingType=USED&makeCode=ACURA&makeCode=BUICK&makeCode=HONDA&makeCode=MAZDA&makeCode=SUB&makeCode=TOYOTA&makeCode=VOLKS&maxPrice=16000&mileage=90000&modelCode=ACCORD&modelCode=BUIENC&modelCode=CAMRY&modelCode=CRV&modelCode=FOREST&modelCode=HONHRV&modelCode=MAZCX30&modelCode=RAV4&modelCode=RDX&modelCode=SUBCRSSTRK&modelCode=TIGUAN&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 2.5, value: 3.0, fitForMom: 3.0, awd: 5.0, mileageScore: 4.0 },
+    overall: 3.1,
+    ratingLabel: "Decent Option",
+    ratingClass: "rating-good",
+    pros: "AWD, lower mileage, better price than the Bellingham Tiguan",
+    cons: "VW reliability track record; farther away; potential long-term repair costs"
+  },
+  {
+    id: 9,
+    year: 2017,
+    make: "Buick",
+    model: "Encore",
+    trim: "",
+    price: 13550,
+    mileage: 75606,
+    distance: 24,
+    location: "Burlington, WA",
+    awd: false,
+    thoughts: "",
+    driven: false,
+    img: "https://images2.autotrader.com/hn/c/b5dfef64383f4cdea9033cccf90a13af.jpg?format=auto&width=488&height=366&format=auto&width=800&height=600",
+    link: "https://www.autotrader.com/cars-for-sale/vehicle/777122856?city=Bellingham&listingType=USED&makeCode=ACURA&makeCode=BUICK&makeCode=HONDA&makeCode=MAZDA&makeCode=SUB&makeCode=TOYOTA&makeCode=VOLKS&marketExtension=off&maxPrice=16000&mileage=90000&modelCode=ACCORD&modelCode=BUIENC&modelCode=CAMRY&modelCode=CRV&modelCode=FOREST&modelCode=HONHRV&modelCode=MAZCX30&modelCode=RAV4&modelCode=RDX&modelCode=SUBCRSSTRK&modelCode=TIGUAN&state=WA&zip=98226&clickType=listing",
+    ratings: { reliability: 3.0, value: 3.0, fitForMom: 3.5, awd: 2.0, mileageScore: 3.5 },
+    overall: 3.0,
+    ratingLabel: "Consider Carefully",
+    ratingClass: "rating-ok",
+    pros: "Comfortable, quiet ride; good for mom's use case; smooth to drive",
+    cons: "No AWD; GM reliability is average; small cargo space; farther away"
+  }
+];
+
+const ratingCategories = [
+  { key: "reliability", label: "Reliability" },
+  { key: "value", label: "Value for Money" },
+  { key: "fitForMom", label: "Fit for Mom" },
+  { key: "awd", label: "AWD / W. WA Ready" },
+  { key: "mileageScore", label: "Mileage" }
+];
+
+function renderStars(score) {
+  let html = '<div class="stars">';
+  for (let i = 1; i <= 5; i++) {
+    if (score >= i) {
+      html += '<span class="star on">★</span>';
+    } else if (score >= i - 0.5) {
+      html += '<span class="star half">★</span>';
+    } else {
+      html += '<span class="star">★</span>';
+    }
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderCard(car) {
+  const awdBadge = car.awd
+    ? '<span class="badge-awd">✦ AWD</span>'
+    : '<span class="badge-no-awd">FWD / 2WD</span>';
+
+  const drivenBadge = car.driven
+    ? '<span class="tag-driven">👤 Test Driven</span>'
+    : '');
+
+  const thoughtsHtml = car.thoughts
+    ? `<div class="thoughts">💬 ${car.thoughts}</div>`
+    : '';
+
+  const breakdownHtml = ratingCategories.map(cat => {
+    const val = car.ratings[cat.key];
+    const pct = (val / 5) * 100;
+    return `
+      <div class="rb-row">
+        <span>${cat.label}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="rb-bar-wrap"><div class="rb-bar" style="width:${pct}%"></div></div>
+          <span style="width:24px;text-align:right">${val.toFixed(1)}</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="card" data-overall="${car.overall}" data-price="${car.price}" data-mileage="${car.mileage}" data-year="${car.year}">
+      <div class="card-img-wrap">
+        <img src="${car.img}" alt="${car.year} ${car.make} ${car.model}" loading="lazy" onerror="this.style.opacity='0.3'"/>
+        ${awdBadge}
+        ${drivenBadge}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${car.year} ${car.make} ${car.model}${car.trim ? ' ' + car.trim : ''}</div>
+        <div class="card-meta">
+          <span>📍 ${car.location}</span>
+          <span>🛣 ${car.mileage.toLocaleString()} mi</span>
+          <span>📏 ${car.distance} mi away</span>
+        </div>
+        <div class="card-price">$${car.price.toLocaleString()}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          ${renderStars(car.overall)}
+          <span class="rating-label ${car.ratingClass}">${car.ratingLabel}</span>
+          <span style="font-size:0.8rem;color:var(--muted)">(${car.overall.toFixed(1)} / 5.0)</span>
+        </div>
+        <div class="divider"></div>
+        <div class="rating-breakdown">${breakdownHtml}</div>
+        <div class="divider"></div>
+        <div style="font-size:0.8rem">
+          <span style="color:var(--green);font-weight:600">✔ </span><span style="color:var(--muted)">${car.pros}</span>
+        </div>
+        <div style="font-size:0.8rem">
+          <span style="color:var(--red);font-weight:600">✘ </span><span style="color:var(--muted)">${car.cons}</span>
+        </div>
+        ${thoughtsHtml}
+      </div>
+      <div class="card-footer">
+        <span>📍 ${car.distance} mi from Bellingham</span>
+        <a href="${car.link}" target="_blank" rel="noopener">View Listing →</a>
+      </div>
+    </div>`;
+}
+
+function sortCards() {
+  const grid = document.getElementById('carGrid');
+  const cards = Array.from(grid.children);
+  const method = document.getElementById('sortSelect').value;
+
+  cards.sort((a, b) => {
+    if (method === 'rating')      return parseFloat(b.dataset.overall) - parseFloat(a.dataset.overall);
+    if (method === 'price-asc')   return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+    if (method === 'price-desc')  return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+    if (method === 'mileage')     return parseFloat(a.dataset.mileage) - parseFloat(b.dataset.mileage);
+    if (method === 'year')        return parseFloat(b.dataset.year) - parseFloat(a.dataset.year);
+    return 0;
+  });
+
+  cards.forEach(c => grid.appendChild(c));
+}
+
+// Initial render sorted by rating
+const grid = document.getElementById('carGrid');
+[...cars].sort((a,b) => b.overall - a.overall).forEach(car => {
+  grid.innerHTML += renderCard(car);
+});
+</script>
+</body>
+</html>
